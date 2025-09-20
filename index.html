@@ -1,0 +1,3311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fulfillment Center Training Game</title>
+
+    <!-- Your existing CSS styles (keep your styles here or include your previous style block) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap');
+         :root {
+            --primary-color: #FF9900;
+            --secondary-color: #232F3E;
+            --background-gradient: linear-gradient(135deg, #232F3E 0%, #FF9900 100%);
+            --text-color: #333;
+            --card-bg: white;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        /* Reset & base styles */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body,
+        html {
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            background: var(--background-gradient);
+            color: var(--text-color);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        /* Welcome Screen */
+        
+        #welcome-screen {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 20px;
+            user-select: none;
+            text-align: center;
+        }
+        
+        #welcome-logo {
+            font-size: 5em;
+            margin-bottom: 10px;
+            animation: bounce 1s infinite alternate;
+        }
+        
+        #welcome-title {
+            font-size: clamp(2em, 5vw, 3.5em);
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+        }
+        
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-10px);
+            }
+        }
+        
+        #user-name-input {
+            border-radius: 25px;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.2em;
+            width: 280px;
+            max-width: 90vw;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: var(--secondary-color);
+            font-weight: bold;
+            outline: none;
+            text-align: center;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        #user-name-input:focus {
+            box-shadow: 0 0 0 4px rgba(255, 153, 0, 0.5);
+        }
+        
+        #submit-name-btn {
+            background: var(--secondary-color);
+            color: var(--primary-color);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        #submit-name-btn:hover {
+            background: var(--primary-color);
+            color: var(--secondary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(255, 153, 0, 0.6);
+        }
+        /* Main game container hidden initially */
+        
+        #game-container {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        /* Header styles */
+        
+        .header {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            border: 3px solid var(--primary-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 153, 0, 0.1);
+            border-radius: 50%;
+            transform: rotate(25deg);
+        }
+        
+        .header h1 {
+            color: var(--secondary-color);
+            font-size: clamp(1.8em, 4vw, 2.8em);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: clamp(1em, 2vw, 1.2em);
+            position: relative;
+        }
+        /* Game header */
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .game-title {
+            font-size: clamp(1.5em, 3vw, 1.8em);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+        
+        #leaderboard-button {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1em;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 153, 0, 0.7);
+            transition: all 0.3s ease;
+        }
+        
+        #leaderboard-button:hover {
+            background: #e6850e;
+            color: #fff;
+            transform: scale(1.05);
+        }
+        /* Stats dashboard */
+        
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-number {
+            font-size: clamp(1.8em, 4vw, 2.5em);
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+        /* Game area */
+        
+        .game-area {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+        }
+        /* Difficulty selector */
+        
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .difficulty-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            user-select: none;
+            font-size: 0.9em;
+        }
+        
+        .difficulty-btn.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 153, 0, 0.4);
+            transform: scale(1.05);
+        }
+        /* Instruction panel */
+        
+        .instruction-panel {
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            user-select: none;
+            color: #666;
+        }
+        
+        .instruction-panel h3 {
+            color: #E65100;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        
+        ul li {
+            margin-bottom: 7px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        /* Stowing area */
+        
+        .stowing-area {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+        
+        .conveyor-belt {
+            background: linear-gradient(90deg, #444 0%, #666 50%, #444 100%);
+            height: 120px;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #333;
+        }
+        
+        .product-item {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            color: #333;
+            min-width: 200px;
+            animation-name: moveConveyor;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        
+        @keyframes moveConveyor {
+            from {
+                left: -250px;
+            }
+            to {
+                left: 100%;
+            }
+        }
+        
+        .product-emoji {
+            font-size: 2em;
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-size: 1.1em;
+            margin-bottom: 3px;
+            user-select: none;
+        }
+        
+        .product-id {
+            font-size: 0.8em;
+            color: #666;
+            user-select: none;
+        }
+        /* Storage bins */
+        
+        .pod-container {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .pod {
+            display: grid;
+            grid-template-columns: repeat(4, 90px);
+            grid-template-rows: repeat(6, 70px);
+            gap: 3px;
+            background: var(--secondary-color);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            user-select: none;
+        }
+        
+        .bin {
+            background: #FFD700;
+            border: 3px solid #FFC107;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border-radius: 8px;
+            color: #333;
+        }
+        
+        .bin:hover {
+            background: #e6850e;
+            transform: scale(1.05);
+            border-color: var(--primary-color);
+        }
+        
+        .bin.occupied {
+            background: #E3F2FD;
+            border-color: #2196F3;
+            color: #1976D2;
+        }
+        
+        .bin.target {
+            background: #FFD700;
+            border-color: #FFC107;
+            color: #333;
+            animation: targetPulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 15px #FFD700;
+        }
+        
+        .bin.correct {
+            background: #E8F5E8;
+            border-color: #4CAF50;
+            color: #2E7D32;
+            animation: successPulse 0.6s ease;
+        }
+        
+        .bin.incorrect {
+            background: #FFEBEE;
+            border-color: #f44336;
+            color: #C62828;
+            animation: errorShake 0.6s ease;
+        }
+        
+        @keyframes targetPulse {
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 15px #FFD700;
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 25px #FFD700;
+            }
+        }
+        
+        @keyframes successPulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.15);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes errorShake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-8px);
+            }
+            75% {
+                transform: translateX(8px);
+            }
+        }
+        
+        .bin-label {
+            font-size: 0.8em;
+            font-weight: bold;
+            user-select: none;
+        }
+        
+        .bin-content {
+            font-size: 1.2em;
+            margin-top: 2px;
+        }
+        /* Controls buttons */
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            user-select: none;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            box-shadow: 0 6px 25px rgba(255, 153, 0, 0.8);
+            transition: all 0.3s ease;
+        }
+        
+        #start-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        #start-btn:hover {
+            background: #388E3C;
+            transform: translateY(-2px);
+        }
+        
+        #pause-btn {
+            background: #6c757d;
+            color: white;
+        }
+        
+        #pause-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        #demo-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        #demo-btn:hover {
+            background: #e68500;
+            transform: scale(1.05);
+        }
+        /* Timer & combo display */
+        
+        .timer-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--secondary-color);
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid var(--primary-color);
+            text-align: center;
+            user-select: none;
+        }
+        
+        #combo-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #4CAF50;
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 2em;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+        }
+        /* Achievement popup */
+        
+        .achievement-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .achievement-popup.show {
+            transform: translateX(0);
+        }
+        
+        .achievement-popup h4 {
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        /* Leaderboard */
+        
+        #leaderboard-screen {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 15px 40px rgba(255, 153, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px 40px;
+            max-width: 700px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            z-index: 1100;
+            color: var(--secondary-color);
+            display: none;
+        }
+        
+        #leaderboard-screen h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            font-weight: 900;
+            font-size: clamp(1.8em, 4vw, 2.2em);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        #leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1em;
+        }
+        
+        #leaderboard-table th,
+        #leaderboard-table td {
+            padding: 12px 15px;
+            border-bottom: 2px solid var(--primary-color);
+            text-align: center;
+        }
+        
+        #leaderboard-table th {
+            background: var(--primary-color);
+            color: white;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        
+        #leaderboard-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        #leaderboard-table tr:hover {
+            background: #FFF3E0;
+            cursor: default;
+        }
+        
+        #leaderboard-table tr:first-child td {
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.8);
+        }
+        
+        #leaderboard-back-btn {
+            margin-top: 25px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 6px 25px rgba(255, 153, 0, 0.8);
+            transition: all 0.3s ease;
+        }
+        
+        #leaderboard-back-btn:hover {
+            background: #e6850e;
+            transform: translateY(-3px);
+        }
+        /* Level complete popup */
+        
+        #level-complete-popup,
+        #demo-complete-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            padding: 30px 40px;
+            z-index: 2000;
+            width: 320px;
+            text-align: center;
+        }
+        
+        #level-complete-popup p,
+        #demo-complete-popup p {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        #level-complete-popup button,
+        #demo-complete-popup button {
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.3s ease;
+        }
+        
+        #btn-try-next,
+        #btn-try-low-level {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 153, 0, 0.4);
+        }
+        
+        #btn-try-next:hover,
+        #btn-try-low-level:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+        
+        #btn-exit,
+        #btn-exit-demo {
+            background: #6c757d;
+            color: white;
+            box-shadow: 0 4px 10px rgba(108, 117, 125, 0.4);
+        }
+        
+        #btn-exit:hover,
+        #btn-exit-demo:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+        /* Responsive adjustments */
+        
+        @media(max-width: 768px) {
+            .stowing-area {
+                grid-template-columns: 1fr;
+            }
+            .pod {
+                grid-template-columns: repeat(4, 70px);
+                grid-template-rows: repeat(6, 55px);
+            }
+            .game-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            #user-name-input {
+                width: 90%;
+            }
+            #level-complete-popup,
+            #demo-complete-popup {
+                width: 90vw;
+            }
+            .header h1 {
+                font-size: 2em;
+            }
+            .stat-number {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Welcome Screen -->
+    <div id="welcome-screen" role="main" aria-label="Welcome to Fulfillment Center Training Game">
+        <div id="welcome-logo" aria-hidden="true">📦</div>
+        <div id="welcome-title">Stowing Master</div>
+        <input id="user-name-input" type="text" placeholder="Enter your name" aria-label="Enter your name" autocomplete="off" />
+        <button id="submit-name-btn" aria-label="Submit name and start game">Start Shift</button>
+    </div>
+
+    <!-- Main Game Container -->
+    <div id="game-container" role="main" aria-label="Fulfillment Center Training Game Interface" style="display:none;">
+        <div class="header">
+            <h1>📦 Fulfillment Center Stowing Master</h1>
+            <p>Train to become an expert Warehouse Associate</p>
+        </div>
+
+        <div class="game-header">
+            <div class="game-title">🎯 Stowing Challenge</div>
+            <button id="leaderboard-button" aria-label="View leaderboard">Leaderboard</button>
+        </div>
+
+        <div class="stats-dashboard" aria-live="polite" aria-atomic="true">
+            <div class="stat-card">
+                <div class="stat-number" id="total-score">0</div>
+                <div class="stat-label">Total Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="accuracy">100%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="items-stowed">0</div>
+                <div class="stat-label">Items Stowed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="best-combo">0</div>
+                <div class="stat-label">Best Combo</div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="difficulty-selector" role="radiogroup" aria-label="Select difficulty level">
+                <button class="difficulty-btn active" aria-pressed="true" role="radio" aria-checked="true" onclick="setDifficulty('easy')" id="easy-btn">Easy</button>
+                <button class="difficulty-btn" aria-pressed="false" role="radio" aria-checked="false" onclick="setDifficulty('medium')" id="medium-btn">Medium</button>
+                <button class="difficulty-btn" aria-pressed="false" role="radio" aria-checked="false" onclick="setDifficulty('complex')" id="complex-btn">Complex</button>
+            </div>
+
+            <div class="instruction-panel">
+                <h3 id="current-instruction">🚀 Click START to begin your shift or TRY DEMO to practice!</h3>
+                <div id="game-instructions" style="margin-top: 15px;">
+                    <h4 style="color: #E65100; margin-bottom: 10px;">📋 How to Play:</h4>
+                    <ul>
+                        <li><strong>Watch the Conveyor:</strong> Products will move across the belt showing their name and SKU code</li>
+                        <li><strong>Find the Target Bin:</strong> The correct storage bin will be highlighted in orange and pulsing</li>
+                        <li><strong>Click to Stow:</strong> Click the highlighted bin to store the product correctly</li>
+                        <li><strong>Build Combos:</strong> Consecutive correct stows increase your score multiplier</li>
+                        <li><strong>Demo Mode:</strong> Practice without affecting your scores - perfect for learning!</li>
+                        <li><strong>Challenge Mode:</strong> Complete 5 challenges per difficulty level to earn points</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="stowing-area">
+                <div>
+                    <div class="conveyor-belt" id="conveyor-belt" aria-live="polite" aria-atomic="true" aria-relevant="additions"></div>
+                    <div class="timer-display" id="timer-display" aria-live="polite" aria-atomic="true">Ready to Start</div>
+                </div>
+                <div class="pod-container" aria-label="Storage bins">
+                    <div class="pod" id="main-pod"></div>
+                </div>
+            </div>
+
+            <div class="game-controls" role="group" aria-label="Game controls">
+                <button class="btn" id="start-btn" onclick="startGame()">🚀 START SHIFT</button>
+                <button class="btn secondary" onclick="pauseGame()" id="pause-btn" disabled>⏸️ PAUSE</button>
+                <button class="btn" id="demo-btn" onclick="startDemo()">🎮 TRY DEMO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popups and leaderboard -->
+    <div class="combo-display" id="combo-display"></div>
+
+    <div class="achievement-popup" id="achievement-popup" aria-live="assertive" aria-atomic="true" role="alert">
+        <h4 id="achievement-title"></h4>
+        <div id="achievement-text"></div>
+    </div>
+
+    <div id="leaderboard-screen" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title" style="display:none;">
+        <h2 id="leaderboard-title">Leaderboard</h2>
+        <table id="leaderboard-table" aria-describedby="leaderboard-desc" role="table" aria-label="Leaderboard showing players scores">
+            <thead>
+                <tr>
+                    <th scope="col">Rank</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Level 1</th>
+                    <th scope="col">Level 2</th>
+                    <th scope="col">Level 3</th>
+                    <th scope="col">Total Score</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+        </table>
+        <button id="leaderboard-back-btn" aria-label="Back to game interface">Back</button>
+    </div>
+
+    <!-- Level Complete Popup -->
+    <div id="level-complete-popup">
+        <p id="popup-message"></p>
+        <button id="btn-try-next">Move to Next Level</button>
+        <button id="btn-exit">Exit</button>
+    </div>
+
+    <!-- Demo Complete Popup -->
+    <div id="demo-complete-popup">
+        <p>Demo completed! Ready for the real challenge?</p>
+        <button id="btn-try-low-level">Try Low Level</button>
+        <button id="btn-exit-demo">Exit</button>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <script>
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBnQ0s1jFoMH6J7vhKVM7NVC-WNScLdA7E",
+            authDomain: "sutherland-6ce2b.firebaseapp.com",
+            projectId: "sutherland-6ce2b",
+            storageBucket: "sutherland-6ce2b.firebasestorage.app",
+            messagingSenderId: "243800407888",
+            appId: "1:243800407888:web:2c4dfa1e6a267ba2a17655",
+            measurementId: "G-S6GMQ32JJ5"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+    </script>
+
+    <script>
+        /* --- Variables & Data --- */
+        let userName = '';
+        let productTimer;
+        const products = [{
+            emoji: '📱',
+            name: 'iPhone 15 Pro',
+            id: 'SKU-EL001'
+        }, {
+            emoji: '💻',
+            name: 'MacBook Air M2',
+            id: 'SKU-EL002'
+        }, {
+            emoji: '🎧',
+            name: 'Wireless Earbuds',
+            id: 'SKU-EL003'
+        }, {
+            emoji: '📚',
+            name: 'Atomic Habits Book',
+            id: 'SKU-BK001'
+        }, {
+            emoji: '👕',
+            name: 'Athletic T-Shirt',
+            id: 'SKU-CL001'
+        }, {
+            emoji: '👟',
+            name: 'Running Shoes',
+            id: 'SKU-SH001'
+        }, {
+            emoji: '🧴',
+            name: 'Face Cleanser',
+            id: 'SKU-BT001'
+        }, {
+            emoji: '☕',
+            name: 'Coffee Maker',
+            id: 'SKU-KT001'
+        }, {
+            emoji: '🎮',
+            name: 'Gaming Controller',
+            id: 'SKU-GM001'
+        }, {
+            emoji: '📺',
+            name: 'Streaming Device',
+            id: 'SKU-EL004'
+        }, {
+            emoji: '🏠',
+            name: 'Smart Speaker',
+            id: 'SKU-SM001'
+        }, {
+            emoji: '🧸',
+            name: 'Teddy Bear Plush',
+            id: 'SKU-TY001'
+        }, {
+            emoji: '💊',
+            name: 'Vitamin Gummies',
+            id: 'SKU-HT001'
+        }, {
+            emoji: '🔋',
+            name: 'Portable Charger',
+            id: 'SKU-EL005'
+        }, {
+            emoji: '🎒',
+            name: 'Travel Backpack',
+            id: 'SKU-BG001'
+        }, {
+            emoji: '🍳',
+            name: 'Cast Iron Skillet',
+            id: 'SKU-KT002'
+        }, {
+            emoji: '🧽',
+            name: 'Cleaning Sponge',
+            id: 'SKU-CL002'
+        }, {
+            emoji: '🕯️',
+            name: 'Scented Candle',
+            id: 'SKU-HM001'
+        }, {
+            emoji: '🏋️',
+            name: 'Resistance Bands',
+            id: 'SKU-FT001'
+        }, {
+            emoji: '🧊',
+            name: 'Insulated Tumbler',
+            id: 'SKU-DR001'
+        }];
+
+        const rows = ['F', 'E', 'D', 'C', 'B', 'A'];
+        const cols = [1, 2, 3, 4];
+
+        let gameState = {
+            isActive: false,
+            isPaused: false,
+            score: 0,
+            accuracy: 100,
+            itemsStowed: 0,
+            correctStows: 0,
+            totalAttempts: 0,
+            combo: 0,
+            bestCombo: 0,
+            difficulty: 'easy',
+            currentProduct: null,
+            targetBin: null,
+            challengesCompleted: 0,
+            totalChallenges: 5,
+            isDemo: false,
+            levelScores: {
+                easy: 0,
+                medium: 0,
+                complex: 0
+            }
+        };
+
+        // Leaderboard data from Firebase
+        let leaderboard = [];
+
+        /* --- DOM Elements --- */
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gameContainer = document.getElementById('game-container');
+        const leaderboardScreen = document.getElementById('leaderboard-screen');
+        const leaderboardBody = document.getElementById('leaderboard-body');
+        const leaderboardButton = document.getElementById('leaderboard-button');
+        const leaderboardBackBtn = document.getElementById('leaderboard-back-btn');
+        const userNameInput = document.getElementById('user-name-input');
+        const submitNameBtn = document.getElementById('submit-name-btn');
+
+        // ... other element references if needed ...
+
+        /* --- Firebase Leaderboard Setup --- */
+        function setupLeaderboardListener() {
+            const leaderboardRef = firebase.database().ref('leaderboard');
+            leaderboardRef.on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                leaderboard = Object.values(data);
+                updateLeaderboardTable();
+            });
+        }
+
+        // Call on load
+        window.onload = () => {
+            setupLeaderboardListener();
+            initializeGame();
+        };
+
+        /* --- Initialize game --- */
+        function initializeGame() {
+            createPod();
+            populateRandomBins();
+            resetGame();
+            updateStats();
+            document.getElementById('timer-display').textContent = 'Ready to Start';
+            document.getElementById('current-instruction').textContent = '🚀 Click START to begin your shift or TRY DEMO to practice!';
+            document.getElementById('game-instructions').style.display = 'block';
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('pause-btn').disabled = true;
+            document.getElementById('demo-btn').disabled = false;
+            document.getElementById('pause-btn').textContent = '⏸️ PAUSE';
+            setDifficulty('easy');
+        }
+
+        /* --- Create storage bins --- */
+        function createPod() {
+            const pod = document.getElementById('main-pod');
+            pod.innerHTML = '';
+            rows.forEach(r => {
+                cols.forEach(c => {
+                    const bin = document.createElement('div');
+                    bin.className = 'bin';
+                    bin.id = `bin-${r}${c}`;
+                    bin.tabIndex = 0;
+                    bin.setAttribute('role', 'button');
+                    bin.setAttribute('aria-label', `Storage bin ${r}${c}`);
+                    bin.onclick = () => handleBinClick(r + c);
+                    bin.onkeydown = e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleBinClick(r + c);
+                        }
+                    };
+                    const label = document.createElement('div');
+                    label.className = 'bin-label';
+                    label.textContent = r + c;
+                    const content = document.createElement('div');
+                    content.className = 'bin-content';
+                    bin.appendChild(label);
+                    bin.appendChild(content);
+                    pod.appendChild(bin);
+                });
+            });
+        }
+
+        /* --- Populate random bins --- */
+        function populateRandomBins() {
+            const bins = document.querySelectorAll('.bin');
+            bins.forEach(b => {
+                b.classList.remove('occupied', 'correct', 'incorrect');
+                b.querySelector('.bin-content').textContent = '';
+            });
+            const count = Math.floor(Math.random() * 8) + 4;
+            const selected = Array.from(bins).sort(() => 0.5 - Math.random()).slice(0, count);
+            selected.forEach(bin => {
+                bin.classList.add('occupied');
+                const product = products[Math.floor(Math.random() * products.length)];
+                bin.querySelector('.bin-content').textContent = product.emoji;
+            });
+        }
+
+        /* --- Set difficulty --- */
+        function setDifficulty(level) {
+            gameState.difficulty = level;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-pressed', 'false');
+                btn.setAttribute('aria-checked', 'false');
+            });
+            const btn = document.getElementById(level + '-btn');
+            if (btn) {
+                btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
+                btn.setAttribute('aria-checked', 'true');
+            }
+            gameState.totalChallenges = 5;
+            if (!gameState.isActive) {
+                document.getElementById('timer-display').textContent = `Challenge 1 of 5`;
+            }
+        }
+
+        /* --- Start game --- */
+        function startGame() {
+            if (!userName) {
+                alert('Please enter your name before starting the game.');
+                return;
+            }
+            resetGame();
+            gameState.isActive = true;
+            gameState.isPaused = false;
+            gameState.isDemo = false;
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('pause-btn').disabled = false;
+            document.getElementById('demo-btn').disabled = true;
+            document.getElementById('current-instruction').textContent = '👀 Watch for products on the conveyor belt and stow them in the highlighted bins!';
+            document.getElementById('game-instructions').style.display = 'none';
+            document.getElementById('timer-display').textContent = `Challenge 1 of ${gameState.totalChallenges}`;
+            updateStats();
+            scheduleNextProduct();
+        }
+
+        /* --- Start demo mode --- */
+        function startDemo() {
+            resetGame();
+            gameState.isActive = true;
+            gameState.isPaused = false;
+            gameState.isDemo = true;
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('pause-btn').disabled = false;
+            document.getElementById('demo-btn').disabled = true;
+            document.getElementById('current-instruction').textContent = '🎮 DEMO MODE - Practice stowing without affecting your scores!';
+            document.getElementById('game-instructions').style.display = 'none';
+            document.getElementById('timer-display').textContent = 'DEMO MODE';
+            scheduleNextProduct();
+        }
+
+        /* --- Reset game stats --- */
+        function resetGame() {
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            gameState.challengesCompleted = 0;
+            gameState.levelScores = {
+                easy: 0,
+                medium: 0,
+                complex: 0
+            };
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target', 'correct', 'incorrect'));
+            if (productTimer) clearTimeout(productTimer);
+            gameState.currentProduct = null;
+            gameState.targetBin = null;
+        }
+
+        /* --- Pause/Resume --- */
+        function pauseGame() {
+            if (!gameState.isActive) return;
+            gameState.isPaused = !gameState.isPaused;
+            const btn = document.getElementById('pause-btn');
+            if (gameState.isPaused) {
+                btn.textContent = '▶️ RESUME';
+                clearTimeout(productTimer);
+                document.getElementById('current-instruction').textContent = '⏸️ Game Paused - Click RESUME to continue';
+            } else {
+                btn.textContent = '⏸️ PAUSE';
+                scheduleNextProduct();
+                const txt = gameState.isDemo ? '🎮 DEMO MODE - Practice stowing without affecting your scores!' : '👀 Watch for products and stow!';
+                document.getElementById('current-instruction').textContent = txt;
+            }
+        }
+
+        /* --- Schedule next product --- */
+        function scheduleNextProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            if (gameState.challengesCompleted >= gameState.totalChallenges) {
+                if (gameState.isDemo) {
+                    showDemoCompletePopup();
+                } else {
+                    addOrUpdateLeaderboardEntry();
+                    showLevelCompletePopup(gameState.difficulty);
+                }
+                return;
+            }
+            const delay = gameState.difficulty === 'easy' ? 4000 : (gameState.difficulty === 'medium') ? 3000 : 2000;
+            productTimer = setTimeout(showProduct, delay);
+        }
+
+        /* --- Show product --- */
+        function showProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target'));
+
+            // Pick a product and bin
+            gameState.currentProduct = products[Math.floor(Math.random() * products.length)];
+            gameState.targetBin = rows[Math.floor(Math.random() * rows.length)] + cols[Math.floor(Math.random() * cols.length)];
+
+            const prodDiv = document.createElement('div');
+            prodDiv.className = 'product-item';
+            let duration = '8s';
+            if (gameState.difficulty === 'medium') duration = '5.5s';
+            else if (gameState.difficulty === 'complex') duration = '4s';
+            prodDiv.style.animationDuration = duration;
+            prodDiv.innerHTML = `<div class="product-emoji">${gameState.currentProduct.emoji}</div><div class="product-info"><div class="product-name">${gameState.currentProduct.name}</div><div class="product-id">${gameState.currentProduct.id}</div></div>`;
+            belt.appendChild(prodDiv);
+            document.getElementById(`bin-${gameState.targetBin}`).classList.add('target');
+            document.getElementById('current-instruction').textContent = `📦 Stow ${gameState.currentProduct.name} in bin ${gameState.targetBin}`;
+        }
+
+        /* --- Handle bin click --- */
+        function handleBinClick(binId) {
+            if (!gameState.isActive || gameState.isPaused || !gameState.currentProduct) return;
+            const bin = document.getElementById(`bin-${binId}`);
+            if (binId === gameState.targetBin) {
+                // Correct stow
+                bin.classList.add('correct');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.correctStows++;
+                    gameState.itemsStowed++;
+                    gameState.combo++;
+                    gameState.challengesCompleted++;
+                    let points = (gameState.difficulty === 'easy') ? 10 : (gameState.difficulty === 'medium') ? 15 : 25;
+                    if (gameState.combo > 1) points += gameState.combo * 2;
+                    gameState.score += points;
+                    gameState.levelScores[gameState.difficulty] += points;
+                    if (gameState.combo > gameState.bestCombo) gameState.bestCombo = gameState.combo;
+                    if (gameState.combo === 3) {
+                        showCombo('3x COMBO!');
+                        showAchievement('Getting Hot', 'Hit a 3x combo streak!');
+                    }
+                    if (gameState.combo === 5) {
+                        showCombo('PERFECT!');
+                        showAchievement('Stowing Master', 'Perfect 5x combo - All challenges completed flawlessly!');
+                    }
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                } else {
+                    gameState.challengesCompleted++;
+                }
+                bin.querySelector('.bin-content').textContent = gameState.currentProduct.emoji;
+                bin.classList.add('occupied');
+
+                // Clear current product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+
+                setTimeout(() => {
+                    bin.classList.remove('correct', 'target');
+                    updateChallengeDisplay();
+                    scheduleNextProduct();
+                }, 1000);
+            } else {
+                // Incorrect
+                bin.classList.add('incorrect');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.combo = 0;
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                }
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('incorrect');
+                    scheduleNextProduct();
+                }, 1000);
+            }
+        }
+
+        /* --- Show combo --- */
+        function showCombo(text) {
+            const comboDiv = document.getElementById('combo-display');
+            comboDiv.textContent = text;
+            comboDiv.style.display = 'block';
+            setTimeout(() => {
+                comboDiv.style.display = 'none';
+            }, 1500);
+        }
+        /* --- Show achievement --- */
+        function showAchievement(title, text) {
+            const popup = document.getElementById('achievement-popup');
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-text').textContent = text;
+            popup.classList.add('show');
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 4000);
+        }
+
+        /* --- Update stats --- */
+        function updateStats() {
+            document.getElementById('total-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('accuracy').textContent = gameState.accuracy + '%';
+            document.getElementById('items-stowed').textContent = gameState.itemsStowed;
+            document.getElementById('best-combo').textContent = gameState.bestCombo;
+        }
+
+        function updateChallengeDisplay() {
+            if (gameState.isDemo) {
+                document.getElementById('timer-display').textContent = 'DEMO MODE';
+            } else {
+                document.getElementById('timer-display').textContent = `Challenge ${gameState.challengesCompleted+1} of ${gameState.totalChallenges}`;
+            }
+        }
+
+        /* --- Firebase Leaderboard update --- */
+        function addOrUpdateLeaderboardEntry() {
+            if (!userName) return;
+            const userRef = firebase.database().ref('leaderboard/' + userName);
+            userRef.once('value', (snapshot) => {
+                let data = snapshot.val() || {
+                    name: userName,
+                    scores: {},
+                    totalScore: 0
+                };
+                data.scores[gameState.difficulty] = gameState.score;
+                data.totalScore = Object.values(data.scores).reduce((a, b) => a + b, 0);
+                userRef.set(data);
+            });
+        }
+
+        /* --- Show leaderboard --- */
+        function showLeaderboardScreen() {
+            updateLeaderboardTable();
+            document.getElementById('leaderboard-screen').style.display = 'block';
+            document.getElementById('game-container').style.display = 'none';
+        }
+
+        function closeLeaderboardScreen() {
+            document.getElementById('leaderboard-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        }
+
+        function updateLeaderboardTable() {
+            document.getElementById('leaderboard-body').innerHTML = '';
+            const sorted = [...leaderboard].sort((a, b) => b.totalScore - a.totalScore);
+            sorted.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${entry.name}</td>
+      <td>${entry.scores.easy || 0}</td>
+      <td>${entry.scores.medium || 0}</td>
+      <td>${entry.scores.complex || 0}</td>
+      <td>${entry.totalScore || 0}</td>
+    `;
+                document.getElementById('leaderboard-body').appendChild(tr);
+            });
+        }
+
+        /* --- Level complete popup --- */
+        function showLevelCompletePopup(level) {
+            document.getElementById('popup-message').textContent = `Successfully completed the ${level} level!`;
+            if (level === 'complex') {
+                document.getElementById('btn-try-next').style.display = 'none';
+            } else {
+                document.getElementById('btn-try-next').style.display = 'inline-block';
+            }
+            document.getElementById('level-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeLevelCompletePopup() {
+            document.getElementById('level-complete-popup').style.display = 'none';
+        }
+
+        function showDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'none';
+        }
+
+        function proceedToNextLevel() {
+            if (gameState.difficulty === 'easy') setDifficulty('medium');
+            else if (gameState.difficulty === 'medium') setDifficulty('complex');
+
+            // Reset game for new level
+            gameState.isActive = true;
+            gameState.challengesCompleted = 0;
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            updateStats();
+            document.getElementById('timer-display').textContent = `Challenge 1 of ${gameState.totalChallenges}`;
+            scheduleNextProduct();
+        }
+
+        /* --- Restart game --- */
+        function restartGame() {
+            resetGame();
+            setDifficulty('easy');
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('pause-btn').disabled = true;
+            document.getElementById('demo-btn').disabled = false;
+            document.getElementById('current-instruction').textContent = '🚀 Click START to begin your shift or TRY DEMO to practice!';
+            updateStats();
+        }
+
+        /* --- On Load --- */
+        window.onload = () => {
+            setupLeaderboardListener();
+            initializeGame();
+        };
+
+        /* --- Event Listeners --- */
+        document.getElementById('submit-name-btn').onclick = () => {
+            const name = document.getElementById('user-name-input').value.trim();
+            if (!name) {
+                alert("Please enter your name");
+                document.getElementById('user-name-input').focus();
+                return;
+            }
+            userName = name;
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            initializeGame();
+        };
+
+        document.getElementById('leaderboard-button').onclick = () => {
+            addOrUpdateLeaderboardEntry();
+            showLeaderboardScreen();
+        };
+        document.getElementById('leaderboard-back-btn').onclick = () => {
+            closeLeaderboardScreen();
+        };
+
+        document.getElementById('btn-try-next').onclick = () => {
+            closeLevelCompletePopup();
+            proceedToNextLevel();
+        };
+        document.getElementById('btn-exit').onclick = () => {
+            closeLevelCompletePopup();
+            addOrUpdateLeaderboardEntry();
+            showLeaderboardScreen();
+        };
+
+        document.getElementById('btn-try-low-level').onclick = () => {
+            closeDemoCompletePopup();
+            restartGame();
+        };
+        document.getElementById('btn-exit-demo').onclick = () => {
+            closeDemoCompletePopup();
+            initializeGame();
+        };
+
+        /* --- Schedule next product --- */
+        function scheduleNextProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            if (gameState.challengesCompleted >= gameState.totalChallenges) {
+                if (gameState.isDemo) {
+                    showDemoCompletePopup();
+                } else {
+                    addOrUpdateLeaderboardEntry();
+                    showLevelCompletePopup(gameState.difficulty);
+                }
+                return;
+            }
+            const delay = gameState.difficulty === 'easy' ? 4000 : (gameState.difficulty === 'medium') ? 3000 : 2000;
+            productTimer = setTimeout(showProduct, delay);
+        }
+
+        /* --- Show product --- */
+        function showProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target'));
+            gameState.currentProduct = products[Math.floor(Math.random() * products.length)];
+            gameState.targetBin = rows[Math.floor(Math.random() * rows.length)] + cols[Math.floor(Math.random() * cols.length)];
+            const prodDiv = document.createElement('div');
+            prodDiv.className = 'product-item';
+            let duration = '8s';
+            if (gameState.difficulty === 'medium') duration = '5.5s';
+            else if (gameState.difficulty === 'complex') duration = '4s';
+            prodDiv.style.animationDuration = duration;
+            prodDiv.innerHTML = `<div class="product-emoji">${gameState.currentProduct.emoji}</div><div class="product-info"><div class="product-name">${gameState.currentProduct.name}</div><div class="product-id">${gameState.currentProduct.id}</div></div>`;
+            belt.appendChild(prodDiv);
+            document.getElementById(`bin-${gameState.targetBin}`).classList.add('target');
+            document.getElementById('current-instruction').textContent = `📦 Stow ${gameState.currentProduct.name} in bin ${gameState.targetBin}`;
+        }
+
+        /* --- Handle bin click --- */
+        function handleBinClick(binId) {
+            if (!gameState.isActive || gameState.isPaused || !gameState.currentProduct) return;
+            const bin = document.getElementById(`bin-${binId}`);
+            if (binId === gameState.targetBin) {
+                // correct
+                bin.classList.add('correct');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.correctStows++;
+                    gameState.itemsStowed++;
+                    gameState.combo++;
+                    gameState.challengesCompleted++;
+                    let points = (gameState.difficulty === 'easy') ? 10 : (gameState.difficulty === 'medium') ? 15 : 25;
+                    if (gameState.combo > 1) points += gameState.combo * 2;
+                    gameState.score += points;
+                    gameState.levelScores[gameState.difficulty] += points;
+                    if (gameState.combo > gameState.bestCombo) gameState.bestCombo = gameState.combo;
+                    if (gameState.combo === 3) {
+                        showCombo('3x COMBO!');
+                        showAchievement('Getting Hot', 'Hit a 3x combo streak!');
+                    }
+                    if (gameState.combo === 5) {
+                        showCombo('PERFECT!');
+                        showAchievement('Stowing Master', 'Perfect 5x combo - All challenges completed flawlessly!');
+                    }
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                } else {
+                    gameState.challengesCompleted++;
+                }
+                bin.querySelector('.bin-content').textContent = gameState.currentProduct.emoji;
+                bin.classList.add('occupied');
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('correct', 'target');
+                    updateChallengeDisplay();
+                    scheduleNextProduct();
+                }, 1000);
+            } else {
+                // wrong
+                bin.classList.add('incorrect');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.combo = 0;
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                }
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('incorrect');
+                    scheduleNextProduct();
+                }, 1000);
+            }
+        }
+
+        /* --- Show combo --- */
+        function showCombo(text) {
+            const comboDiv = document.getElementById('combo-display');
+            comboDiv.textContent = text;
+            comboDiv.style.display = 'block';
+            setTimeout(() => {
+                comboDiv.style.display = 'none';
+            }, 1500);
+        }
+        /* --- Show achievement --- */
+        function showAchievement(title, text) {
+            const popup = document.getElementById('achievement-popup');
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-text').textContent = text;
+            popup.classList.add('show');
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 4000);
+        }
+
+        /* --- Update stats --- */
+        function updateStats() {
+            document.getElementById('total-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('accuracy').textContent = gameState.accuracy + '%';
+            document.getElementById('items-stowed').textContent = gameState.itemsStowed;
+            document.getElementById('best-combo').textContent = gameState.bestCombo;
+        }
+
+        function updateChallengeDisplay() {
+            if (gameState.isDemo) {
+                document.getElementById('timer-display').textContent = 'DEMO MODE';
+            } else {
+                document.getElementById('timer-display').textContent = `Challenge ${gameState.challengesCompleted+1} of ${gameState.totalChallenges}`;
+            }
+        }
+
+        /* --- Firebase Leaderboard update --- */
+        function addOrUpdateLeaderboardEntry() {
+            if (!userName) return;
+            const userRef = firebase.database().ref('leaderboard/' + userName);
+            userRef.once('value', (snapshot) => {
+                let data = snapshot.val() || {
+                    name: userName,
+                    scores: {},
+                    totalScore: 0
+                };
+                data.scores[gameState.difficulty] = gameState.score;
+                data.totalScore = Object.values(data.scores).reduce((a, b) => a + b, 0);
+                userRef.set(data);
+            });
+        }
+
+        /* --- Show leaderboard --- */
+        function showLeaderboardScreen() {
+            updateLeaderboardTable();
+            document.getElementById('leaderboard-screen').style.display = 'block';
+            document.getElementById('game-container').style.display = 'none';
+        }
+
+        function closeLeaderboardScreen() {
+            document.getElementById('leaderboard-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        }
+
+        function updateLeaderboardTable() {
+            document.getElementById('leaderboard-body').innerHTML = '';
+            const sorted = [...leaderboard].sort((a, b) => b.totalScore - a.totalScore);
+            sorted.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${entry.name}</td>
+      <td>${entry.scores.easy || 0}</td>
+      <td>${entry.scores.medium || 0}</td>
+      <td>${entry.scores.complex || 0}</td>
+      <td>${entry.totalScore || 0}</td>
+    `;
+                document.getElementById('leaderboard-body').appendChild(tr);
+            });
+        }
+
+        /* --- Level complete popup --- */
+        function showLevelCompletePopup(level) {
+            document.getElementById('popup-message').textContent = `Successfully completed the ${level} level!`;
+            if (level === 'complex') {
+                document.getElementById('btn-try-next').style.display = 'none';
+            } else {
+                document.getElementById('btn-try-next').style.display = 'inline-block';
+            }
+            document.getElementById('level-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeLevelCompletePopup() {
+            document.getElementById('level-complete-popup').style.display = 'none';
+        }
+
+        function showDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'none';
+        }
+
+        /* --- Proceed to next level --- */
+        function proceedToNextLevel() {
+            if (gameState.difficulty === 'easy') setDifficulty('medium');
+            else if (gameState.difficulty === 'medium') setDifficulty('complex');
+            // Reset for new level
+            gameState.isActive = true;
+            gameState.challengesCompleted = 0;
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            updateStats();
+            document.getElementById('timer-display').textContent = `Challenge 1 of ${gameState.totalChallenges}`;
+            scheduleNextProduct();
+        }
+
+        /* --- Restart game --- */
+        function restartGame() {
+            resetGame();
+            setDifficulty('easy');
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('pause-btn').disabled = true;
+            document.getElementById('demo-btn').disabled = false;
+            document.getElementById('current-instruction').textContent = '🚀 Click START to begin your shift or TRY DEMO to practice!';
+            updateStats();
+        }
+
+        /* --- Reset game data --- */
+        function resetGame() {
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            gameState.challengesCompleted = 0;
+            gameState.levelScores = {
+                easy: 0,
+                medium: 0,
+                complex: 0
+            };
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target', 'correct', 'incorrect'));
+            if (productTimer) clearTimeout(productTimer);
+            gameState.currentProduct = null;
+            gameState.targetBin = null;
+        }
+
+        /* --- Play and pause --- */
+        function pauseGame() {
+            if (!gameState.isActive) return;
+            gameState.isPaused = !gameState.isPaused;
+            const btn = document.getElementById('pause-btn');
+            if (gameState.isPaused) {
+                btn.textContent = '▶️ RESUME';
+                clearTimeout(productTimer);
+                document.getElementById('current-instruction').textContent = '⏸️ Game Paused - Click RESUME to continue';
+            } else {
+                btn.textContent = '⏸️ PAUSE';
+                scheduleNextProduct();
+                const txt = gameState.isDemo ? '🎮 DEMO MODE - Practice stowing without affecting your scores!' : '👀 Watch for products and stow!';
+                document.getElementById('current-instruction').textContent = txt;
+            }
+        }
+
+        /* --- Schedule next product --- */
+        function scheduleNextProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            if (gameState.challengesCompleted >= gameState.totalChallenges) {
+                if (gameState.isDemo) {
+                    showDemoCompletePopup();
+                } else {
+                    addOrUpdateLeaderboardEntry();
+                    showLevelCompletePopup(gameState.difficulty);
+                }
+                return;
+            }
+            const delay = gameState.difficulty === 'easy' ? 4000 : (gameState.difficulty === 'medium') ? 3000 : 2000;
+            productTimer = setTimeout(showProduct, delay);
+        }
+
+        /* --- Show product --- */
+        function showProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target'));
+            gameState.currentProduct = products[Math.floor(Math.random() * products.length)];
+            gameState.targetBin = rows[Math.floor(Math.random() * rows.length)] + cols[Math.floor(Math.random() * cols.length)];
+            const prodDiv = document.createElement('div');
+            prodDiv.className = 'product-item';
+            let duration = '8s';
+            if (gameState.difficulty === 'medium') duration = '5.5s';
+            else if (gameState.difficulty === 'complex') duration = '4s';
+            prodDiv.style.animationDuration = duration;
+            prodDiv.innerHTML = `<div class="product-emoji">${gameState.currentProduct.emoji}</div><div class="product-info"><div class="product-name">${gameState.currentProduct.name}</div><div class="product-id">${gameState.currentProduct.id}</div></div>`;
+            belt.appendChild(prodDiv);
+            document.getElementById(`bin-${gameState.targetBin}`).classList.add('target');
+            document.getElementById('current-instruction').textContent = `📦 Stow ${gameState.currentProduct.name} in bin ${gameState.targetBin}`;
+        }
+
+        /* --- Handle Bin Click --- */
+        function handleBinClick(binId) {
+            if (!gameState.isActive || gameState.isPaused || !gameState.currentProduct) return;
+            const bin = document.getElementById(`bin-${binId}`);
+            if (binId === gameState.targetBin) {
+                // Correct
+                bin.classList.add('correct');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.correctStows++;
+                    gameState.itemsStowed++;
+                    gameState.combo++;
+                    gameState.challengesCompleted++;
+                    let points = (gameState.difficulty === 'easy') ? 10 : (gameState.difficulty === 'medium') ? 15 : 25;
+                    if (gameState.combo > 1) points += gameState.combo * 2;
+                    gameState.score += points;
+                    gameState.levelScores[gameState.difficulty] += points;
+                    if (gameState.combo > gameState.bestCombo) gameState.bestCombo = gameState.combo;
+                    if (gameState.combo === 3) {
+                        showCombo('3x COMBO!');
+                        showAchievement('Getting Hot', 'Hit a 3x combo streak!');
+                    }
+                    if (gameState.combo === 5) {
+                        showCombo('PERFECT!');
+                        showAchievement('Stowing Master', 'Perfect 5x combo - All challenges completed flawlessly!');
+                    }
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                } else {
+                    gameState.challengesCompleted++;
+                }
+                bin.querySelector('.bin-content').textContent = gameState.currentProduct.emoji;
+                bin.classList.add('occupied');
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('correct', 'target');
+                    updateChallengeDisplay();
+                    scheduleNextProduct();
+                }, 1000);
+            } else {
+                // Wrong
+                bin.classList.add('incorrect');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.combo = 0;
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                }
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('incorrect');
+                    scheduleNextProduct();
+                }, 1000);
+            }
+        }
+
+        /* --- Show combo --- */
+        function showCombo(text) {
+            const comboDiv = document.getElementById('combo-display');
+            comboDiv.textContent = text;
+            comboDiv.style.display = 'block';
+            setTimeout(() => {
+                comboDiv.style.display = 'none';
+            }, 1500);
+        }
+        /* --- Show achievement --- */
+        function showAchievement(title, text) {
+            const popup = document.getElementById('achievement-popup');
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-text').textContent = text;
+            popup.classList.add('show');
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 4000);
+        }
+
+        /* --- Update stats --- */
+        function updateStats() {
+            document.getElementById('total-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('accuracy').textContent = gameState.accuracy + '%';
+            document.getElementById('items-stowed').textContent = gameState.itemsStowed;
+            document.getElementById('best-combo').textContent = gameState.bestCombo;
+        }
+
+        function updateChallengeDisplay() {
+            if (gameState.isDemo) {
+                document.getElementById('timer-display').textContent = 'DEMO MODE';
+            } else {
+                document.getElementById('timer-display').textContent = `Challenge ${gameState.challengesCompleted+1} of ${gameState.totalChallenges}`;
+            }
+        }
+
+        /* --- Add or update Firebase leaderboard --- */
+        function addOrUpdateLeaderboardEntry() {
+            if (!userName) return;
+            const userRef = firebase.database().ref('leaderboard/' + userName);
+            userRef.once('value', (snapshot) => {
+                let data = snapshot.val() || {
+                    name: userName,
+                    scores: {},
+                    totalScore: 0
+                };
+                data.scores[gameState.difficulty] = gameState.score;
+                data.totalScore = Object.values(data.scores).reduce((a, b) => a + b, 0);
+                userRef.set(data);
+            });
+        }
+
+        /* --- Show leaderboard --- */
+        function showLeaderboardScreen() {
+            updateLeaderboardTable();
+            document.getElementById('leaderboard-screen').style.display = 'block';
+            document.getElementById('game-container').style.display = 'none';
+        }
+
+        function closeLeaderboardScreen() {
+            document.getElementById('leaderboard-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        }
+
+        function updateLeaderboardTable() {
+            document.getElementById('leaderboard-body').innerHTML = '';
+            const sorted = [...leaderboard].sort((a, b) => b.totalScore - a.totalScore);
+            sorted.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${entry.name}</td>
+      <td>${entry.scores.easy || 0}</td>
+      <td>${entry.scores.medium || 0}</td>
+      <td>${entry.scores.complex || 0}</td>
+      <td>${entry.totalScore || 0}</td>
+    `;
+                document.getElementById('leaderboard-body').appendChild(tr);
+            });
+        }
+
+        /* --- Level complete popup --- */
+        function showLevelCompletePopup(level) {
+            document.getElementById('popup-message').textContent = `Successfully completed the ${level} level!`;
+            if (level === 'complex') {
+                document.getElementById('btn-try-next').style.display = 'none';
+            } else {
+                document.getElementById('btn-try-next').style.display = 'inline-block';
+            }
+            document.getElementById('level-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeLevelCompletePopup() {
+            document.getElementById('level-complete-popup').style.display = 'none';
+        }
+
+        function showDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'none';
+        }
+
+        /* --- Proceed to next level --- */
+        function proceedToNextLevel() {
+            if (gameState.difficulty === 'easy') setDifficulty('medium');
+            else if (gameState.difficulty === 'medium') setDifficulty('complex');
+            // Reset for new level
+            gameState.isActive = true;
+            gameState.challengesCompleted = 0;
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            updateStats();
+            document.getElementById('timer-display').textContent = `Challenge 1 of ${gameState.totalChallenges}`;
+            scheduleNextProduct();
+        }
+
+        /* --- Restart game --- */
+        function restartGame() {
+            resetGame();
+            setDifficulty('easy');
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('pause-btn').disabled = true;
+            document.getElementById('demo-btn').disabled = false;
+            document.getElementById('current-instruction').textContent = '🚀 Click START to begin your shift or TRY DEMO to practice!';
+            updateStats();
+        }
+
+        /* --- Reset game data --- */
+        function resetGame() {
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            gameState.challengesCompleted = 0;
+            gameState.levelScores = {
+                easy: 0,
+                medium: 0,
+                complex: 0
+            };
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target', 'correct', 'incorrect'));
+            if (productTimer) clearTimeout(productTimer);
+            gameState.currentProduct = null;
+            gameState.targetBin = null;
+        }
+
+        /* --- Play and pause --- */
+        function pauseGame() {
+            if (!gameState.isActive) return;
+            gameState.isPaused = !gameState.isPaused;
+            const btn = document.getElementById('pause-btn');
+            if (gameState.isPaused) {
+                btn.textContent = '▶️ RESUME';
+                clearTimeout(productTimer);
+                document.getElementById('current-instruction').textContent = '⏸️ Game Paused - Click RESUME to continue';
+            } else {
+                btn.textContent = '⏸️ PAUSE';
+                scheduleNextProduct();
+                const txt = gameState.isDemo ? '🎮 DEMO MODE - Practice stowing without affecting your scores!' : '👀 Watch for products and stow!';
+                document.getElementById('current-instruction').textContent = txt;
+            }
+        }
+
+        /* --- Schedule next product --- */
+        function scheduleNextProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            if (gameState.challengesCompleted >= gameState.totalChallenges) {
+                if (gameState.isDemo) {
+                    showDemoCompletePopup();
+                } else {
+                    addOrUpdateLeaderboardEntry();
+                    showLevelCompletePopup(gameState.difficulty);
+                }
+                return;
+            }
+            const delay = gameState.difficulty === 'easy' ? 4000 : (gameState.difficulty === 'medium') ? 3000 : 2000;
+            productTimer = setTimeout(showProduct, delay);
+        }
+
+        /* --- Show product --- */
+        function showProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target'));
+            gameState.currentProduct = products[Math.floor(Math.random() * products.length)];
+            gameState.targetBin = rows[Math.floor(Math.random() * rows.length)] + cols[Math.floor(Math.random() * cols.length)];
+            const prodDiv = document.createElement('div');
+            prodDiv.className = 'product-item';
+            let duration = '8s';
+            if (gameState.difficulty === 'medium') duration = '5.5s';
+            else if (gameState.difficulty === 'complex') duration = '4s';
+            prodDiv.style.animationDuration = duration;
+            prodDiv.innerHTML = `<div class="product-emoji">${gameState.currentProduct.emoji}</div><div class="product-info"><div class="product-name">${gameState.currentProduct.name}</div><div class="product-id">${gameState.currentProduct.id}</div></div>`;
+            belt.appendChild(prodDiv);
+            document.getElementById(`bin-${gameState.targetBin}`).classList.add('target');
+            document.getElementById('current-instruction').textContent = `📦 Stow ${gameState.currentProduct.name} in bin ${gameState.targetBin}`;
+        }
+
+        /* --- Handle Bin Click --- */
+        function handleBinClick(binId) {
+            if (!gameState.isActive || gameState.isPaused || !gameState.currentProduct) return;
+            const bin = document.getElementById(`bin-${binId}`);
+            if (binId === gameState.targetBin) {
+                // correct
+                bin.classList.add('correct');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.correctStows++;
+                    gameState.itemsStowed++;
+                    gameState.combo++;
+                    gameState.challengesCompleted++;
+                    let points = (gameState.difficulty === 'easy') ? 10 : (gameState.difficulty === 'medium') ? 15 : 25;
+                    if (gameState.combo > 1) points += gameState.combo * 2;
+                    gameState.score += points;
+                    gameState.levelScores[gameState.difficulty] += points;
+                    if (gameState.combo > gameState.bestCombo) gameState.bestCombo = gameState.combo;
+                    if (gameState.combo === 3) {
+                        showCombo('3x COMBO!');
+                        showAchievement('Getting Hot', 'Hit a 3x combo streak!');
+                    }
+                    if (gameState.combo === 5) {
+                        showCombo('PERFECT!');
+                        showAchievement('Stowing Master', 'Perfect 5x combo - All challenges completed flawlessly!');
+                    }
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                } else {
+                    gameState.challengesCompleted++;
+                }
+                bin.querySelector('.bin-content').textContent = gameState.currentProduct.emoji;
+                bin.classList.add('occupied');
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('correct', 'target');
+                    updateChallengeDisplay();
+                    scheduleNextProduct();
+                }, 1000);
+            } else {
+                // wrong
+                bin.classList.add('incorrect');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.combo = 0;
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                }
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('incorrect');
+                    scheduleNextProduct();
+                }, 1000);
+            }
+        }
+
+        /* --- Show combo --- */
+        function showCombo(text) {
+            const comboDiv = document.getElementById('combo-display');
+            comboDiv.textContent = text;
+            comboDiv.style.display = 'block';
+            setTimeout(() => {
+                comboDiv.style.display = 'none';
+            }, 1500);
+        }
+        /* --- Show achievement --- */
+        function showAchievement(title, text) {
+            const popup = document.getElementById('achievement-popup');
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-text').textContent = text;
+            popup.classList.add('show');
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 4000);
+        }
+
+        /* --- Update stats --- */
+        function updateStats() {
+            document.getElementById('total-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('accuracy').textContent = gameState.accuracy + '%';
+            document.getElementById('items-stowed').textContent = gameState.itemsStowed;
+            document.getElementById('best-combo').textContent = gameState.bestCombo;
+        }
+
+        function updateChallengeDisplay() {
+            if (gameState.isDemo) {
+                document.getElementById('timer-display').textContent = 'DEMO MODE';
+            } else {
+                document.getElementById('timer-display').textContent = `Challenge ${gameState.challengesCompleted+1} of ${gameState.totalChallenges}`;
+            }
+        }
+
+        /* --- Firebase Leaderboard update --- */
+        function addOrUpdateLeaderboardEntry() {
+            if (!userName) return;
+            const userRef = firebase.database().ref('leaderboard/' + userName);
+            userRef.once('value', (snapshot) => {
+                let data = snapshot.val() || {
+                    name: userName,
+                    scores: {},
+                    totalScore: 0
+                };
+                data.scores[gameState.difficulty] = gameState.score;
+                data.totalScore = Object.values(data.scores).reduce((a, b) => a + b, 0);
+                userRef.set(data);
+            });
+        }
+
+        /* --- Show Leaderboard --- */
+        function showLeaderboardScreen() {
+            updateLeaderboardTable();
+            document.getElementById('leaderboard-screen').style.display = 'block';
+            document.getElementById('game-container').style.display = 'none';
+        }
+
+        function closeLeaderboardScreen() {
+            document.getElementById('leaderboard-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        }
+
+        function updateLeaderboardTable() {
+            document.getElementById('leaderboard-body').innerHTML = '';
+            const sorted = [...leaderboard].sort((a, b) => b.totalScore - a.totalScore);
+            sorted.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${entry.name}</td>
+      <td>${entry.scores.easy || 0}</td>
+      <td>${entry.scores.medium || 0}</td>
+      <td>${entry.scores.complex || 0}</td>
+      <td>${entry.totalScore || 0}</td>
+    `;
+                document.getElementById('leaderboard-body').appendChild(tr);
+            });
+        }
+
+        /* --- Level complete popup --- */
+        function showLevelCompletePopup(level) {
+            document.getElementById('popup-message').textContent = `Successfully completed the ${level} level!`;
+            if (level === 'complex') {
+                document.getElementById('btn-try-next').style.display = 'none';
+            } else {
+                document.getElementById('btn-try-next').style.display = 'inline-block';
+            }
+            document.getElementById('level-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeLevelCompletePopup() {
+            document.getElementById('level-complete-popup').style.display = 'none';
+        }
+
+        function showDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'none';
+        }
+
+        /* --- Proceed to next level --- */
+        function proceedToNextLevel() {
+            if (gameState.difficulty === 'easy') setDifficulty('medium');
+            else if (gameState.difficulty === 'medium') setDifficulty('complex');
+            // Reset for new level
+            gameState.isActive = true;
+            gameState.challengesCompleted = 0;
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            updateStats();
+            document.getElementById('timer-display').textContent = `Challenge 1 of ${gameState.totalChallenges}`;
+            scheduleNextProduct();
+        }
+
+        /* --- Restart game --- */
+        function restartGame() {
+            resetGame();
+            setDifficulty('easy');
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('pause-btn').disabled = true;
+            document.getElementById('demo-btn').disabled = false;
+            document.getElementById('current-instruction').textContent = '🚀 Click START to begin your shift or TRY DEMO to practice!';
+            updateStats();
+        }
+
+        /* --- Reset game data --- */
+        function resetGame() {
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            gameState.challengesCompleted = 0;
+            gameState.levelScores = {
+                easy: 0,
+                medium: 0,
+                complex: 0
+            };
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target', 'correct', 'incorrect'));
+            if (productTimer) clearTimeout(productTimer);
+            gameState.currentProduct = null;
+            gameState.targetBin = null;
+        }
+
+        /* --- Play/Pause --- */
+        function pauseGame() {
+            if (!gameState.isActive) return;
+            gameState.isPaused = !gameState.isPaused;
+            const btn = document.getElementById('pause-btn');
+            if (gameState.isPaused) {
+                btn.textContent = '▶️ RESUME';
+                clearTimeout(productTimer);
+                document.getElementById('current-instruction').textContent = '⏸️ Game Paused - Click RESUME to continue';
+            } else {
+                btn.textContent = '⏸️ PAUSE';
+                scheduleNextProduct();
+                const txt = gameState.isDemo ? '🎮 DEMO MODE - Practice stowing without affecting your scores!' : '👀 Watch for products and stow!';
+                document.getElementById('current-instruction').textContent = txt;
+            }
+        }
+
+        /* --- Schedule next product --- */
+        function scheduleNextProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            if (gameState.challengesCompleted >= gameState.totalChallenges) {
+                if (gameState.isDemo) {
+                    showDemoCompletePopup();
+                } else {
+                    addOrUpdateLeaderboardEntry();
+                    showLevelCompletePopup(gameState.difficulty);
+                }
+                return;
+            }
+            const delay = gameState.difficulty === 'easy' ? 4000 : (gameState.difficulty === 'medium') ? 3000 : 2000;
+            productTimer = setTimeout(showProduct, delay);
+        }
+
+        /* --- Show product --- */
+        function showProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target'));
+            gameState.currentProduct = products[Math.floor(Math.random() * products.length)];
+            gameState.targetBin = rows[Math.floor(Math.random() * rows.length)] + cols[Math.floor(Math.random() * cols.length)];
+            const prodDiv = document.createElement('div');
+            prodDiv.className = 'product-item';
+            let duration = '8s';
+            if (gameState.difficulty === 'medium') duration = '5.5s';
+            else if (gameState.difficulty === 'complex') duration = '4s';
+            prodDiv.style.animationDuration = duration;
+            prodDiv.innerHTML = `<div class="product-emoji">${gameState.currentProduct.emoji}</div><div class="product-info"><div class="product-name">${gameState.currentProduct.name}</div><div class="product-id">${gameState.currentProduct.id}</div></div>`;
+            belt.appendChild(prodDiv);
+            document.getElementById(`bin-${gameState.targetBin}`).classList.add('target');
+            document.getElementById('current-instruction').textContent = `📦 Stow ${gameState.currentProduct.name} in bin ${gameState.targetBin}`;
+        }
+
+        /* --- Handle Bin Click --- */
+        function handleBinClick(binId) {
+            if (!gameState.isActive || gameState.isPaused || !gameState.currentProduct) return;
+            const bin = document.getElementById(`bin-${binId}`);
+            if (binId === gameState.targetBin) {
+                // correct
+                bin.classList.add('correct');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.correctStows++;
+                    gameState.itemsStowed++;
+                    gameState.combo++;
+                    gameState.challengesCompleted++;
+                    let points = (gameState.difficulty === 'easy') ? 10 : (gameState.difficulty === 'medium') ? 15 : 25;
+                    if (gameState.combo > 1) points += gameState.combo * 2;
+                    gameState.score += points;
+                    gameState.levelScores[gameState.difficulty] += points;
+                    if (gameState.combo > gameState.bestCombo) gameState.bestCombo = gameState.combo;
+                    if (gameState.combo === 3) {
+                        showCombo('3x COMBO!');
+                        showAchievement('Getting Hot', 'Hit a 3x combo streak!');
+                    }
+                    if (gameState.combo === 5) {
+                        showCombo('PERFECT!');
+                        showAchievement('Stowing Master', 'Perfect 5x combo - All challenges completed flawlessly!');
+                    }
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                } else {
+                    gameState.challengesCompleted++;
+                }
+                bin.querySelector('.bin-content').textContent = gameState.currentProduct.emoji;
+                bin.classList.add('occupied');
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('correct', 'target');
+                    updateChallengeDisplay();
+                    scheduleNextProduct();
+                }, 1000);
+            } else {
+                // wrong
+                bin.classList.add('incorrect');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.combo = 0;
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                }
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('incorrect');
+                    scheduleNextProduct();
+                }, 1000);
+            }
+        }
+
+        /* --- Show combo --- */
+        function showCombo(text) {
+            const comboDiv = document.getElementById('combo-display');
+            comboDiv.textContent = text;
+            comboDiv.style.display = 'block';
+            setTimeout(() => {
+                comboDiv.style.display = 'none';
+            }, 1500);
+        }
+        /* --- Show achievement --- */
+        function showAchievement(title, text) {
+            const popup = document.getElementById('achievement-popup');
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-text').textContent = text;
+            popup.classList.add('show');
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 4000);
+        }
+
+        /* --- Update stats --- */
+        function updateStats() {
+            document.getElementById('total-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('accuracy').textContent = gameState.accuracy + '%';
+            document.getElementById('items-stowed').textContent = gameState.itemsStowed;
+            document.getElementById('best-combo').textContent = gameState.bestCombo;
+        }
+
+        function updateChallengeDisplay() {
+            if (gameState.isDemo) {
+                document.getElementById('timer-display').textContent = 'DEMO MODE';
+            } else {
+                document.getElementById('timer-display').textContent = `Challenge ${gameState.challengesCompleted+1} of ${gameState.totalChallenges}`;
+            }
+        }
+
+        /* --- Firebase Leaderboard update --- */
+        function addOrUpdateLeaderboardEntry() {
+            if (!userName) return;
+            const userRef = firebase.database().ref('leaderboard/' + userName);
+            userRef.once('value', (snapshot) => {
+                let data = snapshot.val() || {
+                    name: userName,
+                    scores: {},
+                    totalScore: 0
+                };
+                data.scores[gameState.difficulty] = gameState.score;
+                data.totalScore = Object.values(data.scores).reduce((a, b) => a + b, 0);
+                userRef.set(data);
+            });
+        }
+
+        /* --- Show leaderboard --- */
+        function showLeaderboardScreen() {
+            updateLeaderboardTable();
+            document.getElementById('leaderboard-screen').style.display = 'block';
+            document.getElementById('game-container').style.display = 'none';
+        }
+
+        function closeLeaderboardScreen() {
+            document.getElementById('leaderboard-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        }
+
+        function updateLeaderboardTable() {
+            document.getElementById('leaderboard-body').innerHTML = '';
+            const sorted = [...leaderboard].sort((a, b) => b.totalScore - a.totalScore);
+            sorted.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${entry.name}</td>
+      <td>${entry.scores.easy || 0}</td>
+      <td>${entry.scores.medium || 0}</td>
+      <td>${entry.scores.complex || 0}</td>
+      <td>${entry.totalScore || 0}</td>
+    `;
+                document.getElementById('leaderboard-body').appendChild(tr);
+            });
+        }
+
+        /* --- Level complete popup --- */
+        function showLevelCompletePopup(level) {
+            document.getElementById('popup-message').textContent = `Successfully completed the ${level} level!`;
+            if (level === 'complex') {
+                document.getElementById('btn-try-next').style.display = 'none';
+            } else {
+                document.getElementById('btn-try-next').style.display = 'inline-block';
+            }
+            document.getElementById('level-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeLevelCompletePopup() {
+            document.getElementById('level-complete-popup').style.display = 'none';
+        }
+
+        function showDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'none';
+        }
+
+        /* --- Proceed to next level --- */
+        function proceedToNextLevel() {
+            if (gameState.difficulty === 'easy') setDifficulty('medium');
+            else if (gameState.difficulty === 'medium') setDifficulty('complex');
+            // Reset for new level
+            gameState.isActive = true;
+            gameState.challengesCompleted = 0;
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            updateStats();
+            document.getElementById('timer-display').textContent = `Challenge 1 of ${gameState.totalChallenges}`;
+            scheduleNextProduct();
+        }
+
+        /* --- Restart game --- */
+        function restartGame() {
+            resetGame();
+            setDifficulty('easy');
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('pause-btn').disabled = true;
+            document.getElementById('demo-btn').disabled = false;
+            document.getElementById('current-instruction').textContent = '🚀 Click START to begin your shift or TRY DEMO to practice!';
+            updateStats();
+        }
+
+        /* --- Reset game data --- */
+        function resetGame() {
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            gameState.challengesCompleted = 0;
+            gameState.levelScores = {
+                easy: 0,
+                medium: 0,
+                complex: 0
+            };
+            document.getElementById('conveyor-belt').innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target', 'correct', 'incorrect'));
+            if (productTimer) clearTimeout(productTimer);
+            gameState.currentProduct = null;
+            gameState.targetBin = null;
+        }
+
+        /* --- Play/Pause --- */
+        function pauseGame() {
+            if (!gameState.isActive) return;
+            gameState.isPaused = !gameState.isPaused;
+            const btn = document.getElementById('pause-btn');
+            if (gameState.isPaused) {
+                btn.textContent = '▶️ RESUME';
+                clearTimeout(productTimer);
+                document.getElementById('current-instruction').textContent = '⏸️ Game Paused - Click RESUME to continue';
+            } else {
+                btn.textContent = '⏸️ PAUSE';
+                scheduleNextProduct();
+                const txt = gameState.isDemo ? '🎮 DEMO MODE - Practice stowing without affecting your scores!' : '👀 Watch for products and stow!';
+                document.getElementById('current-instruction').textContent = txt;
+            }
+        }
+
+        /* --- Schedule next product --- */
+        function scheduleNextProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            if (gameState.challengesCompleted >= gameState.totalChallenges) {
+                if (gameState.isDemo) {
+                    showDemoCompletePopup();
+                } else {
+                    addOrUpdateLeaderboardEntry();
+                    showLevelCompletePopup(gameState.difficulty);
+                }
+                return;
+            }
+            const delay = gameState.difficulty === 'easy' ? 4000 : (gameState.difficulty === 'medium') ? 3000 : 2000;
+            productTimer = setTimeout(showProduct, delay);
+        }
+
+        /* --- Show product --- */
+        function showProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target'));
+            gameState.currentProduct = products[Math.floor(Math.random() * products.length)];
+            gameState.targetBin = rows[Math.floor(Math.random() * rows.length)] + cols[Math.floor(Math.random() * cols.length)];
+            const prodDiv = document.createElement('div');
+            prodDiv.className = 'product-item';
+            let duration = '8s';
+            if (gameState.difficulty === 'medium') duration = '5.5s';
+            else if (gameState.difficulty === 'complex') duration = '4s';
+            prodDiv.style.animationDuration = duration;
+            prodDiv.innerHTML = `<div class="product-emoji">${gameState.currentProduct.emoji}</div><div class="product-info"><div class="product-name">${gameState.currentProduct.name}</div><div class="product-id">${gameState.currentProduct.id}</div></div>`;
+            belt.appendChild(prodDiv);
+            document.getElementById(`bin-${gameState.targetBin}`).classList.add('target');
+            document.getElementById('current-instruction').textContent = `📦 Stow ${gameState.currentProduct.name} in bin ${gameState.targetBin}`;
+        }
+
+        /* --- Handle Bin Click --- */
+        function handleBinClick(binId) {
+            if (!gameState.isActive || gameState.isPaused || !gameState.currentProduct) return;
+            const bin = document.getElementById(`bin-${binId}`);
+            if (binId === gameState.targetBin) {
+                // correct
+                bin.classList.add('correct');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.correctStows++;
+                    gameState.itemsStowed++;
+                    gameState.combo++;
+                    gameState.challengesCompleted++;
+                    let points = (gameState.difficulty === 'easy') ? 10 : (gameState.difficulty === 'medium') ? 15 : 25;
+                    if (gameState.combo > 1) points += gameState.combo * 2;
+                    gameState.score += points;
+                    gameState.levelScores[gameState.difficulty] += points;
+                    if (gameState.combo > gameState.bestCombo) gameState.bestCombo = gameState.combo;
+                    if (gameState.combo === 3) {
+                        showCombo('3x COMBO!');
+                        showAchievement('Getting Hot', 'Hit a 3x combo streak!');
+                    }
+                    if (gameState.combo === 5) {
+                        showCombo('PERFECT!');
+                        showAchievement('Stowing Master', 'Perfect 5x combo - All challenges completed flawlessly!');
+                    }
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                } else {
+                    gameState.challengesCompleted++;
+                }
+                bin.querySelector('.bin-content').textContent = gameState.currentProduct.emoji;
+                bin.classList.add('occupied');
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('correct', 'target');
+                    updateChallengeDisplay();
+                    scheduleNextProduct();
+                }, 1000);
+            } else {
+                // wrong
+                bin.classList.add('incorrect');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.combo = 0;
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                }
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('incorrect');
+                    scheduleNextProduct();
+                }, 1000);
+            }
+        }
+
+        /* --- Show combo --- */
+        function showCombo(text) {
+            const comboDiv = document.getElementById('combo-display');
+            comboDiv.textContent = text;
+            comboDiv.style.display = 'block';
+            setTimeout(() => {
+                comboDiv.style.display = 'none';
+            }, 1500);
+        }
+        /* --- Show achievement --- */
+        function showAchievement(title, text) {
+            const popup = document.getElementById('achievement-popup');
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-text').textContent = text;
+            popup.classList.add('show');
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 4000);
+        }
+
+        /* --- Update stats --- */
+        function updateStats() {
+            document.getElementById('total-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('accuracy').textContent = gameState.accuracy + '%';
+            document.getElementById('items-stowed').textContent = gameState.itemsStowed;
+            document.getElementById('best-combo').textContent = gameState.bestCombo;
+        }
+
+        function updateChallengeDisplay() {
+            if (gameState.isDemo) {
+                document.getElementById('timer-display').textContent = 'DEMO MODE';
+            } else {
+                document.getElementById('timer-display').textContent = `Challenge ${gameState.challengesCompleted+1} of ${gameState.totalChallenges}`;
+            }
+        }
+
+        /* --- Save user data to Firebase --- */
+        function addOrUpdateLeaderboardEntry() {
+            if (!userName) return;
+            const userRef = firebase.database().ref('leaderboard/' + userName);
+            userRef.once('value', (snapshot) => {
+                let data = snapshot.val() || {
+                    name: userName,
+                    scores: {},
+                    totalScore: 0
+                };
+                data.scores[gameState.difficulty] = gameState.score;
+                data.totalScore = Object.values(data.scores).reduce((a, b) => a + b, 0);
+                userRef.set(data);
+            });
+        }
+
+        /* --- Show leaderboard --- */
+        function showLeaderboardScreen() {
+            updateLeaderboardTable();
+            document.getElementById('leaderboard-screen').style.display = 'block';
+            document.getElementById('game-container').style.display = 'none';
+        }
+
+        function closeLeaderboardScreen() {
+            document.getElementById('leaderboard-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        }
+
+        function updateLeaderboardTable() {
+            document.getElementById('leaderboard-body').innerHTML = '';
+            const sorted = [...leaderboard].sort((a, b) => b.totalScore - a.totalScore);
+            sorted.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${entry.name}</td>
+      <td>${entry.scores.easy || 0}</td>
+      <td>${entry.scores.medium || 0}</td>
+      <td>${entry.scores.complex || 0}</td>
+      <td>${entry.totalScore || 0}</td>
+    `;
+                document.getElementById('leaderboard-body').appendChild(tr);
+            });
+        }
+
+        /* --- Level complete popup --- */
+        function showLevelCompletePopup(level) {
+            document.getElementById('popup-message').textContent = `Successfully completed the ${level} level!`;
+            if (level === 'complex') {
+                document.getElementById('btn-try-next').style.display = 'none';
+            } else {
+                document.getElementById('btn-try-next').style.display = 'inline-block';
+            }
+            document.getElementById('level-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeLevelCompletePopup() {
+            document.getElementById('level-complete-popup').style.display = 'none';
+        }
+
+        function showDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'none';
+        }
+
+        /* --- Proceed to next level --- */
+        function proceedToNextLevel() {
+            if (gameState.difficulty === 'easy') setDifficulty('medium');
+            else if (gameState.difficulty === 'medium') setDifficulty('complex');
+            // Reset for new level
+            gameState.isActive = true;
+            gameState.challengesCompleted = 0;
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            updateStats();
+            document.getElementById('timer-display').textContent = `Challenge 1 of ${gameState.totalChallenges}`;
+            scheduleNextProduct();
+        }
+
+        /* --- User interaction handlers --- */
+        document.getElementById('submit-name-btn').onclick = () => {
+            const name = document.getElementById('user-name-input').value.trim();
+            if (!name) {
+                alert("Please enter your name");
+                document.getElementById('user-name-input').focus();
+                return;
+            }
+            userName = name;
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            initializeGame();
+        };
+
+        document.getElementById('leaderboard-button').onclick = () => {
+            addOrUpdateLeaderboardEntry();
+            showLeaderboardScreen();
+        };
+        document.getElementById('leaderboard-back-btn').onclick = () => {
+            closeLeaderboardScreen();
+        };
+        document.getElementById('btn-try-next').onclick = () => {
+            closeLevelCompletePopup();
+            proceedToNextLevel();
+        };
+        document.getElementById('btn-exit').onclick = () => {
+            closeLevelCompletePopup();
+            addOrUpdateLeaderboardEntry();
+            showLeaderboardScreen();
+        };
+        document.getElementById('btn-try-low-level').onclick = () => {
+            closeDemoCompletePopup();
+            restartGame();
+        };
+        document.getElementById('btn-exit-demo').onclick = () => {
+            closeDemoCompletePopup();
+            initializeGame();
+        };
+
+        /* --- Schedule next product --- */
+        function scheduleNextProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            if (gameState.challengesCompleted >= gameState.totalChallenges) {
+                if (gameState.isDemo) {
+                    showDemoCompletePopup();
+                } else {
+                    addOrUpdateLeaderboardEntry();
+                    showLevelCompletePopup(gameState.difficulty);
+                }
+                return;
+            }
+            const delay = gameState.difficulty === 'easy' ? 4000 : (gameState.difficulty === 'medium') ? 3000 : 2000;
+            productTimer = setTimeout(showProduct, delay);
+        }
+
+        /* --- Show product --- */
+        function showProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target'));
+            gameState.currentProduct = products[Math.floor(Math.random() * products.length)];
+            gameState.targetBin = rows[Math.floor(Math.random() * rows.length)] + cols[Math.floor(Math.random() * cols.length)];
+            const prodDiv = document.createElement('div');
+            prodDiv.className = 'product-item';
+            let duration = '8s';
+            if (gameState.difficulty === 'medium') duration = '5.5s';
+            else if (gameState.difficulty === 'complex') duration = '4s';
+            prodDiv.style.animationDuration = duration;
+            prodDiv.innerHTML = `<div class="product-emoji">${gameState.currentProduct.emoji}</div><div class="product-info"><div class="product-name">${gameState.currentProduct.name}</div><div class="product-id">${gameState.currentProduct.id}</div></div>`;
+            belt.appendChild(prodDiv);
+            document.getElementById(`bin-${gameState.targetBin}`).classList.add('target');
+            document.getElementById('current-instruction').textContent = `📦 Stow ${gameState.currentProduct.name} in bin ${gameState.targetBin}`;
+        }
+
+        /* --- Handle Bin Click --- */
+        function handleBinClick(binId) {
+            if (!gameState.isActive || gameState.isPaused || !gameState.currentProduct) return;
+            const bin = document.getElementById(`bin-${binId}`);
+            if (binId === gameState.targetBin) {
+                // correct
+                bin.classList.add('correct');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.correctStows++;
+                    gameState.itemsStowed++;
+                    gameState.combo++;
+                    gameState.challengesCompleted++;
+                    let points = (gameState.difficulty === 'easy') ? 10 : (gameState.difficulty === 'medium') ? 15 : 25;
+                    if (gameState.combo > 1) points += gameState.combo * 2;
+                    gameState.score += points;
+                    gameState.levelScores[gameState.difficulty] += points;
+                    if (gameState.combo > gameState.bestCombo) gameState.bestCombo = gameState.combo;
+                    if (gameState.combo === 3) {
+                        showCombo('3x COMBO!');
+                        showAchievement('Getting Hot', 'Hit a 3x combo streak!');
+                    }
+                    if (gameState.combo === 5) {
+                        showCombo('PERFECT!');
+                        showAchievement('Stowing Master', 'Perfect 5x combo - All challenges completed flawlessly!');
+                    }
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                } else {
+                    gameState.challengesCompleted++;
+                }
+                bin.querySelector('.bin-content').textContent = gameState.currentProduct.emoji;
+                bin.classList.add('occupied');
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('correct', 'target');
+                    updateChallengeDisplay();
+                    scheduleNextProduct();
+                }, 1000);
+            } else {
+                // wrong
+                bin.classList.add('incorrect');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.combo = 0;
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                }
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('incorrect');
+                    scheduleNextProduct();
+                }, 1000);
+            }
+        }
+
+        /* --- Show combo --- */
+        function showCombo(text) {
+            const comboDiv = document.getElementById('combo-display');
+            comboDiv.textContent = text;
+            comboDiv.style.display = 'block';
+            setTimeout(() => {
+                comboDiv.style.display = 'none';
+            }, 1500);
+        }
+        /* --- Show achievement --- */
+        function showAchievement(title, text) {
+            const popup = document.getElementById('achievement-popup');
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-text').textContent = text;
+            popup.classList.add('show');
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 4000);
+        }
+
+        /* --- Update stats --- */
+        function updateStats() {
+            document.getElementById('total-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('accuracy').textContent = gameState.accuracy + '%';
+            document.getElementById('items-stowed').textContent = gameState.itemsStowed;
+            document.getElementById('best-combo').textContent = gameState.bestCombo;
+        }
+
+        function updateChallengeDisplay() {
+            if (gameState.isDemo) {
+                document.getElementById('timer-display').textContent = 'DEMO MODE';
+            } else {
+                document.getElementById('timer-display').textContent = `Challenge ${gameState.challengesCompleted+1} of ${gameState.totalChallenges}`;
+            }
+        }
+
+        /* --- Save user data to Firebase on game end --- */
+        function saveUserScore() {
+            if (!userName) return;
+            const userRef = firebase.database().ref('leaderboard/' + userName);
+            userRef.once('value', (snapshot) => {
+                let data = snapshot.val() || {
+                    name: userName,
+                    scores: {},
+                    totalScore: 0
+                };
+                data.scores[gameState.difficulty] = gameState.score;
+                data.totalScore = Object.values(data.scores).reduce((a, b) => a + b, 0);
+                userRef.set(data);
+            });
+        }
+
+        /* --- Show leaderboard --- */
+        function showLeaderboardScreen() {
+            updateLeaderboardTable();
+            document.getElementById('leaderboard-screen').style.display = 'block';
+            document.getElementById('game-container').style.display = 'none';
+        }
+
+        function closeLeaderboardScreen() {
+            document.getElementById('leaderboard-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        }
+
+        function updateLeaderboardTable() {
+            document.getElementById('leaderboard-body').innerHTML = '';
+            const sorted = [...leaderboard].sort((a, b) => b.totalScore - a.totalScore);
+            sorted.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${entry.name}</td>
+      <td>${entry.scores.easy || 0}</td>
+      <td>${entry.scores.medium || 0}</td>
+      <td>${entry.scores.complex || 0}</td>
+      <td>${entry.totalScore || 0}</td>
+    `;
+                document.getElementById('leaderboard-body').appendChild(tr);
+            });
+        }
+
+        /* --- Level complete --- */
+        function showLevelCompletePopup(level) {
+            document.getElementById('popup-message').textContent = `Successfully completed the ${level} level!`;
+            if (level === 'complex') {
+                document.getElementById('btn-try-next').style.display = 'none';
+            } else {
+                document.getElementById('btn-try-next').style.display = 'inline-block';
+            }
+            document.getElementById('level-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeLevelCompletePopup() {
+            document.getElementById('level-complete-popup').style.display = 'none';
+        }
+
+        function showDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'block';
+            pauseGame();
+        }
+
+        function closeDemoCompletePopup() {
+            document.getElementById('demo-complete-popup').style.display = 'none';
+        }
+
+        /* --- Proceed to next level --- */
+        function proceedToNextLevel() {
+            if (gameState.difficulty === 'easy') setDifficulty('medium');
+            else if (gameState.difficulty === 'medium') setDifficulty('complex');
+            // Reset for new level
+            gameState.isActive = true;
+            gameState.challengesCompleted = 0;
+            gameState.score = 0;
+            gameState.accuracy = 100;
+            gameState.itemsStowed = 0;
+            gameState.correctStows = 0;
+            gameState.totalAttempts = 0;
+            gameState.combo = 0;
+            gameState.bestCombo = 0;
+            updateStats();
+            document.getElementById('timer-display').textContent = `Challenge 1 of ${gameState.totalChallenges}`;
+            scheduleNextProduct();
+        }
+
+        /* --- User interactions --- */
+        document.getElementById('submit-name-btn').onclick = () => {
+            const name = document.getElementById('user-name-input').value.trim();
+            if (!name) {
+                alert("Please enter your name");
+                document.getElementById('user-name-input').focus();
+                return;
+            }
+            userName = name;
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            initializeGame();
+        };
+
+        document.getElementById('leaderboard-button').onclick = () => {
+            addOrUpdateLeaderboardEntry();
+            showLeaderboardScreen();
+        };
+        document.getElementById('leaderboard-back-btn').onclick = () => {
+            closeLeaderboardScreen();
+        };
+        document.getElementById('btn-try-next').onclick = () => {
+            closeLevelCompletePopup();
+            proceedToNextLevel();
+        };
+        document.getElementById('btn-exit').onclick = () => {
+            closeLevelCompletePopup();
+            addOrUpdateLeaderboardEntry();
+            showLeaderboardScreen();
+        };
+        document.getElementById('btn-try-low-level').onclick = () => {
+            closeDemoCompletePopup();
+            restartGame();
+        };
+        document.getElementById('btn-exit-demo').onclick = () => {
+            closeDemoCompletePopup();
+            initializeGame();
+        };
+
+        /* --- Schedule next product --- */
+        function scheduleNextProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            if (gameState.challengesCompleted >= gameState.totalChallenges) {
+                if (gameState.isDemo) {
+                    showDemoCompletePopup();
+                } else {
+                    addOrUpdateLeaderboardEntry();
+                    showLevelCompletePopup(gameState.difficulty);
+                }
+                return;
+            }
+            const delay = gameState.difficulty === 'easy' ? 4000 : (gameState.difficulty === 'medium') ? 3000 : 2000;
+            productTimer = setTimeout(showProduct, delay);
+        }
+
+        /* --- Show product --- */
+        function showProduct() {
+            if (!gameState.isActive || gameState.isPaused) return;
+            const belt = document.getElementById('conveyor-belt');
+            belt.innerHTML = '';
+            document.querySelectorAll('.bin').forEach(b => b.classList.remove('target'));
+            gameState.currentProduct = products[Math.floor(Math.random() * products.length)];
+            gameState.targetBin = rows[Math.floor(Math.random() * rows.length)] + cols[Math.floor(Math.random() * cols.length)];
+            const prodDiv = document.createElement('div');
+            prodDiv.className = 'product-item';
+            let duration = '8s';
+            if (gameState.difficulty === 'medium') duration = '5.5s';
+            else if (gameState.difficulty === 'complex') duration = '4s';
+            prodDiv.style.animationDuration = duration;
+            prodDiv.innerHTML = `<div class="product-emoji">${gameState.currentProduct.emoji}</div><div class="product-info"><div class="product-name">${gameState.currentProduct.name}</div><div class="product-id">${gameState.currentProduct.id}</div></div>`;
+            belt.appendChild(prodDiv);
+            document.getElementById(`bin-${gameState.targetBin}`).classList.add('target');
+            document.getElementById('current-instruction').textContent = `📦 Stow ${gameState.currentProduct.name} in bin ${gameState.targetBin}`;
+        }
+
+        /* --- Handle Bin Click --- */
+        function handleBinClick(binId) {
+            if (!gameState.isActive || gameState.isPaused || !gameState.currentProduct) return;
+            const bin = document.getElementById(`bin-${binId}`);
+            if (binId === gameState.targetBin) {
+                // correct
+                bin.classList.add('correct');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.correctStows++;
+                    gameState.itemsStowed++;
+                    gameState.combo++;
+                    gameState.challengesCompleted++;
+                    let points = (gameState.difficulty === 'easy') ? 10 : (gameState.difficulty === 'medium') ? 15 : 25;
+                    if (gameState.combo > 1) points += gameState.combo * 2;
+                    gameState.score += points;
+                    gameState.levelScores[gameState.difficulty] += points;
+                    if (gameState.combo > gameState.bestCombo) gameState.bestCombo = gameState.combo;
+                    if (gameState.combo === 3) {
+                        showCombo('3x COMBO!');
+                        showAchievement('Getting Hot', 'Hit a 3x combo streak!');
+                    }
+                    if (gameState.combo === 5) {
+                        showCombo('PERFECT!');
+                        showAchievement('Stowing Master', 'Perfect 5x combo - All challenges completed flawlessly!');
+                    }
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                } else {
+                    gameState.challengesCompleted++;
+                }
+                bin.querySelector('.bin-content').textContent = gameState.currentProduct.emoji;
+                bin.classList.add('occupied');
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('correct', 'target');
+                    updateChallengeDisplay();
+                    scheduleNextProduct();
+                }, 1000);
+            } else {
+                // wrong
+                bin.classList.add('incorrect');
+                if (!gameState.isDemo) {
+                    gameState.totalAttempts++;
+                    gameState.combo = 0;
+                    gameState.accuracy = Math.round(gameState.correctStows / gameState.totalAttempts * 100);
+                    updateStats();
+                }
+                // clear product
+                gameState.currentProduct = null;
+                gameState.targetBin = null;
+                setTimeout(() => {
+                    bin.classList.remove('incorrect');
+                    scheduleNextProduct();
+                }, 1000);
+            }
+        }
+
+        /* --- Show combo --- */
+        function showCombo(text) {
+            const comboDiv = document.getElementById('combo-display');
+            comboDiv.textContent = text;
+            comboDiv.style.display = 'block';
+            setTimeout(() => {
+                comboDiv.style.display = 'none';
+            }, 1500);
+        }
+        /* --- Show achievement --- */
+        function showAchievement(title, text) {
+            const popup = document.getElementById('achievement-popup');
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-text').textContent = text;
+            popup.classList.add('show');
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 4000);
+        }
+
+        /* --- Update stats --- */
+        function updateStats() {
+            document.getElementById('total-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('accuracy').textContent = gameState.accuracy + '%';
+            document.getElementById('items-stowed').textContent = gameState.itemsStowed;
+            document.getElementById('best-combo').textContent = gameState.bestCombo;
+        }
+
+        function updateChallengeDisplay() {
+            if (gameState.isDemo) {
+                document.getElementById('timer-display').textContent = 'DEMO MODE';
+            } else {
+                document.getElementById('timer-display').textContent = `Challenge ${gameState.challengesCompleted+1} of ${gameState.totalChallenges}`;
+            }
+        }
+
+        /* --- Save user score at game end --- */
+        function saveUserScore() {
+            if (!userName) return;
+            const userRef = firebase.database().ref('leaderboard/' + userName);
+            userRef.once('value', (snapshot) => {
+                let data = snapshot.val() || {
+                    name: userName,
+                    scores: {},
+                    totalScore: 0
+                };
+                data.scores[gameState.difficulty] = gameState.score;
+                data.totalScore = Object.values(data.scores).reduce((a, b) => a + b, 0);
+                userRef.set(data);
+            });
+        }
+
+        /* --- Show leaderboard --- */
+        function showLeaderboardScreen() {
+            updateLeaderboardTable();
+            document.getElementById('leaderboard-screen').style.display = 'block';
+            document.getElementById('game-container').style.display = 'none';
+        }
+
+        function closeLeaderboardScreen() {
+            document.getElementById('leaderboard-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        }
+
+        function updateLeaderboardTable() {
+            document.getElementById('leaderboard-body').innerHTML = '';
+            const sorted = [...leaderboard].sort((a, b) => b.totalScore - a.totalScore);
+            sorted.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${entry.name}</td>
+      <td>${entry.scores.easy || 0}</td>
+      <td>${entry.scores.medium || 0}</td>
+      <td>${entry.scores.complex || 0}</td>
+      <td>${entry.totalScore || 0}</td>
+    `;
+                document.getElementById('leaderboard-body').appendChild(tr);
+            });
+        }
+
+        /* --- When game is over or user submits score --- */
+        function endGame() {
+            addOrUpdateLeaderboardEntry();
+            showLeaderboardScreen();
+        }
+
+        /* --- Button handlers --- */
+        document.getElementById('submit-name-btn').onclick = () => {
+            const name = document.getElementById('user-name-input').value.trim();
+            if (!name) {
+                alert("Please enter your name");
+                document.getElementById('user-name-input').focus();
+                return;
+            }
+            userName = name;
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            initializeGame();
+        };
+
+        // other event handlers as your code...
+    </script>
+</body>
+
+</html>
